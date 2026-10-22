@@ -71,6 +71,16 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "TAG=$TAG" >> "$GITHUB_ENV"
 
+      - name: Read DuckDB version
+        run: |
+          # duckdb-go v2.MMmmpp.N wraps DuckDB M.mm.pp
+          CODE=$(sed -nE 's|^[[:space:]]*github.com/duckdb/duckdb-go/v2 v2\.([0-9]+)\..*|\1|p' go.mod)
+          if (( ${CODE:-0} < 10000 )); then
+            echo "::error::Unexpected duckdb-go version '$CODE' in go.mod"
+            exit 1
+          fi
+          echo "DUCKDB_VERSION=$((CODE / 10000)).$((CODE / 100 % 100)).$((CODE % 100))" >> "$GITHUB_ENV"
+
       - name: Download artifact from successful CI run
         env:
           GH_TOKEN: ${{ github.token }}
@@ -98,7 +108,7 @@ jobs:
             "$ZIP_FILE"
             --repo "$GH_REPO"
             --target "$SHA"
-            --title "$TAG"
+            --title "$TAG + duckdb v$DUCKDB_VERSION"
             --generate-notes
           )
           if [[ "$VERSION" == *-* ]]; then
