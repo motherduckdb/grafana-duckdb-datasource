@@ -131,9 +131,9 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.26'
+      # No MotherDuck token here: the motherduck extension is not published for windows_amd64_mingw,
+      # the platform duckdb-go builds for.
       - uses: magefile/mage-action@v3
-        env:
-          MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
         with:
           version: latest
           args: coverage
