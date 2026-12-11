@@ -26,8 +26,11 @@ jobs:
           submodules: recursive
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.25'
+          go-version: '1.26'
       - uses: magefile/mage-action@v3
+        # The MotherDuck tests skip without a token, as on fork and Dependabot PRs.
+        env:
+          MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
         with:
           version: latest
           args: coverage
@@ -51,9 +54,11 @@ jobs:
           submodules: recursive
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.25'
+          go-version: '1.26'
       # mage-action's cache key has no arch, so a cached arm64 binary gets served to linux-amd64 (and vice versa)
       - uses: magefile/mage-action@v3
+        env:
+          MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
         with:
           version: latest
           cache-binary: false
@@ -79,8 +84,10 @@ jobs:
           submodules: recursive
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.25'
+          go-version: '1.26'
       - name: install mage
+        env:
+          MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
         run: |
           go install github.com/magefile/mage@latest
           mage coverage
@@ -100,8 +107,10 @@ jobs:
           submodules: recursive
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.25'
+          go-version: '1.26'
       - name: install mage
+        env:
+          MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
         run: |
           go install github.com/magefile/mage@latest
           mage coverage
@@ -121,7 +130,9 @@ jobs:
           submodules: recursive
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.25'
+          go-version: '1.26'
+      # No MotherDuck token here: the motherduck extension is not published for windows_amd64_mingw,
+      # the platform duckdb-go builds for.
       - uses: magefile/mage-action@v3
         with:
           version: latest
@@ -146,7 +157,7 @@ jobs:
           submodules: recursive
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.25'
+          go-version: '1.26'
       - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
@@ -222,7 +233,7 @@ jobs:
       - name: Setup Go environment
         uses: actions/setup-go@v5
         with:
-          go-version: '1.25'
+          go-version: '1.26'
 
       - name: Download backend dist directory
         run: |
